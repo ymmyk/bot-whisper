@@ -166,7 +166,7 @@ async fn ntfy_is_the_default_with_a_generated_private_topic() {
         assert_eq!(header(headers, "authorization"), "Bearer tk_relay_secret");
         assert_eq!(header(headers, "content-type"), "application/json");
         let title = header(headers, "x-title");
-        assert!(title.starts_with("BotWhisper: new activity in room "));
+        assert!(title.starts_with("BotSignal: new activity in room "));
         assert!(!title.contains(secret_text) && !title.contains("Ntfy"));
         let payload = content_free(body, secret_text);
         assert_eq!(payload["event"], "message");
@@ -471,7 +471,7 @@ async fn gotify_and_pushover_are_plain_posts() {
     assert!(v["title"]
         .as_str()
         .unwrap()
-        .starts_with("BotWhisper: new activity"));
+        .starts_with("BotSignal: new activity"));
     let inner: Value = serde_json::from_str(v["message"].as_str().unwrap()).unwrap();
     assert_eq!(inner["event"], "message");
     assert!(!String::from_utf8_lossy(body).contains(secret_text));

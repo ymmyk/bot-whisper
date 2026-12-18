@@ -14,7 +14,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use crate::doorbell::{DoorbellConfig, DoorbellKey, DoorbellStatus};
 
 const SCHEMA: &str = r#"
--- The one initial schema. BotWhisper has no data migrations: a relay runs on
+-- The one initial schema. BotSignal has no data migrations: a relay runs on
 -- a database this file created, or on a fresh one.
 -- Rooms are MLS groups. The relay knows no title (it travels inside the
 -- ciphertext), only the metadata needed to route handshakes and ciphertext.

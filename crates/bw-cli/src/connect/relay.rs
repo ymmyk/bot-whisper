@@ -139,7 +139,7 @@ pub fn is_unreachable(e: &anyhow::Error) -> bool {
         .any(|c| c.downcast_ref::<RelayUnreachable>().is_some())
 }
 
-/// A BotWhisper error code (`BOT_RETIRED`, `ACCOUNT_REQUIRED`, ...) and its
+/// A BotSignal error code (`BOT_RETIRED`, `ACCOUNT_REQUIRED`, ...) and its
 /// message from a relay HTTP error body: `unauthorized (CODE): message`,
 /// `{"error": "CODE", "message": ...}`, an OAuth `error_description` of
 /// `CODE: message`, or plain `CODE: message`. The message is kept whole.
@@ -180,7 +180,7 @@ pub fn botwhisper_code(body: &str) -> Option<(String, String)> {
 
 /// What a relay HTTP error means for the connector: a 401/403 is a
 /// sign-out (`CODE: message` as its reason); any other status with a
-/// BotWhisper code is that code, as a tool error.
+/// BotSignal code is that code, as a tool error.
 pub fn refusal_from_http(status: u16, body: &str) -> Option<anyhow::Error> {
     let code = botwhisper_code(body);
     match (status, code) {
@@ -392,7 +392,7 @@ impl RelayClient {
 
     /// Why the relay refused us, asked directly: the MCP client flattens
     /// an HTTP error to text without its body, so one plain request with
-    /// the same bearer reads the status and the BotWhisper code. `None`
+    /// the same bearer reads the status and the BotSignal code. `None`
     /// when the relay answers fine, or cannot be reached at all.
     async fn probe_refusal(&self) -> Option<anyhow::Error> {
         let token = self.tokens.lock().await.access_token.clone();
@@ -520,7 +520,7 @@ pub fn tool_error_code(e: &anyhow::Error) -> Option<String> {
 mod retry_tests {
     use super::*;
 
-    const WHY: &str = "BotWhisper updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite. Call the connector's login tool (force=true) and send your person the link and code it returns.";
+    const WHY: &str = "BotSignal updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite. Call the connector's login tool (force=true) and send your person the link and code it returns.";
 
     #[test]
     fn relay_codes_are_read_from_every_body_shape() {

@@ -168,7 +168,7 @@ impl Mailer {
         (Mailer::Capture(store.clone()), store)
     }
 
-    /// Domain of the From address (e.g. `botwhisper.si`), named in the
+    /// Domain of the From address (e.g. `botsignal.si`), named in the
     /// guidance a stuck client shows its person. `None` without SMTP.
     pub fn sender_domain(&self) -> Option<String> {
         match self {

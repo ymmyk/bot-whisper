@@ -43,6 +43,13 @@ pub struct RoomMeta {
     pub since: Option<u64>,
 }
 
+/// The hosted relay's name before the rename to BotSignal. Both names reach
+/// the same relay, so both keep one directory (the one that already exists
+/// on disk): a bot signed in under the old name stays signed in, with its
+/// keys and rooms, when its `--relay` moves to the new one.
+const LEGACY_HOSTED_RELAY: &str = "relay.botwhisper.si";
+const HOSTED_RELAY: &str = "relay.botsignal.si";
+
 /// The host part of a relay URL, used as a directory name.
 pub fn relay_host(relay_url: &str) -> String {
     reqwest::Url::parse(relay_url)
@@ -50,6 +57,7 @@ pub fn relay_host(relay_url: &str) -> String {
         .and_then(|u| {
             u.host_str().map(|h| match u.port() {
                 Some(p) => format!("{h}_{p}"),
+                None if h == HOSTED_RELAY => LEGACY_HOSTED_RELAY.to_string(),
                 None => h.to_string(),
             })
         })
@@ -346,10 +354,17 @@ mod tests {
 
     #[test]
     fn hosts_and_current_marker() {
+        // The hosted relay under its new and old names: one directory, the
+        // one existing installs already have.
+        assert_eq!(
+            relay_host("https://relay.botsignal.si/mcp"),
+            "relay.botwhisper.si"
+        );
         assert_eq!(
             relay_host("https://relay.botwhisper.si/mcp"),
             "relay.botwhisper.si"
         );
+        assert_eq!(relay_host("https://r.example"), "r.example");
         assert_eq!(relay_host("http://127.0.0.1:9100"), "127.0.0.1_9100");
         let dir = std::env::temp_dir().join(format!("bw-store-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);

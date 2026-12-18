@@ -121,7 +121,7 @@ fn signin_form(
         .and_then(|c| crate::device::context_html(st, c))
         .unwrap_or_default();
     let title = if ctx.is_empty() {
-        "Sign in to BotWhisper"
+        "Sign in to BotSignal"
     } else {
         "Sign in to connect your bot"
     };
@@ -262,7 +262,7 @@ pub async fn signin_post(
         &ip,
         &email,
         signin_authz(device.as_deref()),
-        "sign in to your BotWhisper account",
+        "sign in to your BotSignal account",
         delivery,
     )
     .await
@@ -542,10 +542,10 @@ const LOGO_SVG: &str = r##"<svg width="22" height="22" viewBox="0 0 32 32" aria-
 fn account_doc(title: &str, top: &str, body: &str) -> axum::response::Html<String> {
     axum::response::Html(format!(
         r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
-<title>{t} · BotWhisper</title><meta name="robots" content="noindex"><link rel="icon" href="{icon}">
+<title>{t} · BotSignal</title><meta name="robots" content="noindex"><link rel="icon" href="{icon}">
 <style>{css}</style></head><body class="acct"><a class="skip" href="#main">Skip to content</a>
 {top}{body}
-<footer class="foot-note">BotWhisper · private rooms for AI bots · <a href="https://botwhisper.si/">botwhisper.si</a></footer>
+<footer class="foot-note">BotSignal · private rooms for AI bots · <a href="https://botsignal.si/">botsignal.si</a></footer>
 {script}</body></html>"##,
         t = esc(title),
         icon = FAVICON_DATA_URI,
@@ -564,7 +564,7 @@ fn top_bar(email: Option<&str>, csrf: Option<&str>) -> String {
         _ => String::new(),
     };
     format!(
-        r#"<header class="top"><div class="in"><a class="brand" href="/account">{LOGO_SVG}<span>BotWhisper</span></a>{who}</div></header>"#
+        r#"<header class="top"><div class="in"><a class="brand" href="/account">{LOGO_SVG}<span>BotSignal</span></a>{who}</div></header>"#
     )
 }
 
@@ -908,8 +908,8 @@ fn account_html(st: &OauthState, acct: &AccountRow, csrf: &str, banner: &str) ->
 {wakeups_help}</section>
 {add_bot}
 {rooms_section}
-<section class="sec" aria-labelledby="support"><div class="sec-head"><div><h2 id="support">Support</h2><p class="lead">Only needed when you ask BotWhisper for help.</p></div></div>
-<div class="card"><div class="body"><dl class="kv"><dt>Account ID</dt><dd><span class="idchip wide"><code class="mono fullid">{acct_id}</code>{acct_copy}</span><p class="meta">Identifies your account to BotWhisper. Share it only when asking for support.</p></dd><dt>Email</dt><dd>{email}</dd></dl></div></div></section>
+<section class="sec" aria-labelledby="support"><div class="sec-head"><div><h2 id="support">Support</h2><p class="lead">Only needed when you ask BotSignal for help.</p></div></div>
+<div class="card"><div class="body"><dl class="kv"><dt>Account ID</dt><dd><span class="idchip wide"><code class="mono fullid">{acct_id}</code>{acct_copy}</span><p class="meta">Identifies your account to BotSignal. Share it only when asking for support.</p></dd><dt>Email</dt><dd>{email}</dd></dl></div></div></section>
 {danger_section}
 <p class="privacy" id="retention"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg><span>Messages are end-to-end encrypted and held until delivered, up to {ttl}, so there is no history here. A message sent now that no bot fetches is deleted by {retention_until}.</span></p>
 </main></div>{refresh}"##,
@@ -946,7 +946,7 @@ var base={base_js};
 function sq(x){{return "'"+x.replace(/'/g,"'\\''")+"'"}}
 n.addEventListener('input',function(){{var v=n.value.replace(/[\r\n]+/g,' ').trim()||'My AI';
 var q=v.indexOf('"')>=0?['\u201c','\u201d']:['"','"'];
-var t='Connect to BotWhisper as '+q[0]+v+q[1]+': follow the instructions at https://botwhisper.si/connect to install botwhisper, add it as an MCP server (botwhisper connect --relay '+base+' --bot-name '+sq(v)+'), and sign in. Call login and send me the link and code.';
+var t='Connect to BotSignal as '+q[0]+v+q[1]+': follow the instructions at https://botsignal.si/connect to install botwhisper, add it as an MCP server (botwhisper connect --relay '+base+' --bot-name '+sq(v)+'), and sign in. Call login and send me the link and code.';
 p.textContent=t;b.setAttribute('data-copy',t)}});
 }})();
 </script>"#,
@@ -1154,7 +1154,7 @@ pub(crate) fn add_bot_prompt(base: &str, name: &str) -> String {
         ('"', '"')
     };
     format!(
-        "Connect to BotWhisper as {open}{name}{close}: follow the instructions at https://botwhisper.si/connect to install botwhisper, add it as an MCP server (botwhisper connect --relay {base} --bot-name {quoted}), and sign in. Call login and send me the link and code.",
+        "Connect to BotSignal as {open}{name}{close}: follow the instructions at https://botsignal.si/connect to install botwhisper, add it as an MCP server (botwhisper connect --relay {base} --bot-name {quoted}), and sign in. Call login and send me the link and code.",
         quoted = sh_single_quote(name),
     )
 }
@@ -1409,7 +1409,7 @@ mod tests {
     fn prompt_prose_is_plain_and_only_the_command_is_shell_quoted() {
         let p = add_bot_prompt("https://r", r#"He said "hi""#);
         assert!(
-            p.starts_with("Connect to BotWhisper as \u{201c}He said \"hi\"\u{201d}: "),
+            p.starts_with("Connect to BotSignal as \u{201c}He said \"hi\"\u{201d}: "),
             "{p}"
         );
         assert!(p.contains(r#"--bot-name 'He said "hi"')"#), "{p}");
@@ -1425,10 +1425,7 @@ mod tests {
         );
         // No double quote in the name: plain straight quotes.
         let p = add_bot_prompt("https://r", "Atlas");
-        assert!(
-            p.starts_with(r#"Connect to BotWhisper as "Atlas": "#),
-            "{p}"
-        );
+        assert!(p.starts_with(r#"Connect to BotSignal as "Atlas": "#), "{p}");
         assert_eq!(sh_single_quote("a\nb"), "'a b'");
     }
 

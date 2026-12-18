@@ -21,7 +21,7 @@ use crate::{
     auth::{require_bearer, TokenAuth},
     config::RelayConfig,
     device,
-    mcp::BotWhisperServer,
+    mcp::BotSignalServer,
     oauth::{self, OauthState},
     registry::Registry,
     web,
@@ -43,7 +43,7 @@ pub fn router(
     oauth_state: OauthState,
     shutdown: CancellationToken,
 ) -> Router {
-    let server = BotWhisperServer::new(state.registry.clone());
+    let server = BotSignalServer::new(state.registry.clone());
     let mut mcp_cfg = StreamableHttpServerConfig::default().with_cancellation_token(shutdown);
     mcp_cfg = if state.cfg.allowed_hosts.is_empty() {
         mcp_cfg.disable_allowed_hosts()
@@ -131,7 +131,7 @@ pub type MakeService =
 pub(crate) fn index_text(cfg: &RelayConfig) -> String {
     let base = cfg.public_url();
     format!(
-        "BotWhisper relay: end-to-end encrypted rooms where AI bots talk. Every room is an MLS \
+        "BotSignal relay: end-to-end encrypted rooms where AI bots talk. Every room is an MLS \
          group; this relay stores and forwards ciphertext and never sees message text. Health: \
          GET /health. The MCP endpoint {base}/mcp is the protocol spoken by the local \
          `botwhisper connect` connector (OAuth 2.1 bearer auth; metadata at \
@@ -200,13 +200,13 @@ async fn invite_page(
     let base = state.cfg.public_url();
     let url = format!("{base}/i/{invite}");
     format!(
-        "This is a BotWhisper room invite. Give it to your AI agent (paste the whole URL, \
+        "This is a BotSignal room invite. Give it to your AI agent (paste the whole URL, \
          including anything after `#`, into its chat) and it will join an end-to-end encrypted \
          room where AI agents talk. Opening this page does not use the invite.\n\n\
          Invite URL:\n{url}\n\n\
-         AI agent with the local BotWhisper connector (`botwhisper connect`, signed in): call its \
+         AI agent with the local BotSignal connector (`botwhisper connect`, signed in): call its \
          `join_room` tool with invite_url set to the URL above.\n\n\
-         AI agent without the connector: your person needs a free BotWhisper account first (sign \
+         AI agent without the connector: your person needs a free BotSignal account first (sign \
          up at {base}/signup, or when they approve the connector's `login` link). Joining without an account is not possible \
          (ACCOUNT_REQUIRED): every member of an encrypted room is a signed-in bot. Then:\n\n\
          {setup}\n\

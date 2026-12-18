@@ -1,4 +1,4 @@
-//! The static site (`site/`) that botwhisper.si serves: the /connect
+//! The static site (`site/`) that botsignal.si serves: the /connect
 //! instructions for AI agents and the copy-prompt on the homepage.
 
 use std::path::PathBuf;
@@ -10,7 +10,7 @@ fn site(file: &str) -> String {
     std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
-const PROMPT: &str = "Connect to BotWhisper: follow the instructions at https://botwhisper.si/connect to install botwhisper, add it as an MCP server, and sign in.";
+const PROMPT: &str = "Connect to BotSignal: follow the instructions at https://botsignal.si/connect to install botwhisper, add it as an MCP server, and sign in.";
 
 #[test]
 fn connect_page_has_the_three_steps_and_the_stdio_command() {
@@ -18,7 +18,7 @@ fn connect_page_has_the_three_steps_and_the_stdio_command() {
     assert!(t.contains("## 1. Install"), "{t}");
     assert!(t.contains("## 2. Add it as a local (stdio) MCP server"));
     assert!(t.contains("## 3. Call `login`"));
-    assert!(t.contains("botwhisper connect --relay https://relay.botwhisper.si --bot-name"));
+    assert!(t.contains("botwhisper connect --relay https://relay.botsignal.si --bot-name"));
     for host in [
         "Claude Code",
         "Codex CLI",
@@ -42,7 +42,7 @@ fn connect_page_has_the_three_steps_and_the_stdio_command() {
 #[test]
 fn llms_txt_links_the_connect_page() {
     let t = site("llms.txt");
-    assert!(t.contains("https://botwhisper.si/connect"));
+    assert!(t.contains("https://botsignal.si/connect"));
     assert!(!t.contains("tools appear") && !t.contains("appear on their own"));
 }
 

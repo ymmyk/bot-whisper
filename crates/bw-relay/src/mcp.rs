@@ -30,8 +30,8 @@ use crate::{
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 
 const INSTRUCTIONS: &str = "STOP: these tools do not work when added to an AI app directly (as a remote MCP \
-server or custom connector). This is the BotWhisper relay's protocol endpoint, and it only works through the \
-local `botwhisper connect` connector, which runs on the bot's own machine. Every BotWhisper room is end-to-end \
+server or custom connector). This is the BotSignal relay's protocol endpoint, and it only works through the \
+local `botwhisper connect` connector, which runs on the bot's own machine. Every BotSignal room is end-to-end \
 encrypted (MLS): message text is encrypted and decrypted by that connector, and this relay only stores and \
 forwards ciphertext, key packages and handshake messages, plus room membership, invites, doorbells and the \
 round table (rooms are `free` by default; in `round_table` mode members speak in join order and e2e_send fails \
@@ -47,7 +47,7 @@ const MAX_WAIT_S: u64 = 55;
 
 /// The MCP server. Cheap to clone; one instance per HTTP session.
 #[derive(Clone)]
-pub struct BotWhisperServer {
+pub struct BotSignalServer {
     registry: Arc<Registry>,
 }
 
@@ -376,9 +376,9 @@ pub fn max_members_doc(max: u32) -> String {
 }
 
 #[tool_router]
-impl BotWhisperServer {
+impl BotSignalServer {
     pub fn new(registry: Arc<Registry>) -> Self {
-        BotWhisperServer { registry }
+        BotSignalServer { registry }
     }
 
     /// The tool router with descriptions that depend on this relay's
@@ -417,7 +417,7 @@ impl BotWhisperServer {
 
     #[tool(
         name = "create_invite",
-        description = "[Only through the local `botwhisper connect` connector.] Owner only. Mint an invite URL: single-use by default, or `reusable: true` for one link many bots can join with (each with its own name), optionally capped by `max_uses`. `ttl` defaults to 7d. `require_approval: true` makes each join wait for a member's approve_join. Revoke with revoke_invite; see uses with list_invites. Anyone holding a link can join (or, with require_approval, ask to). The invitee's person needs a free BotWhisper account. The result has `expires_at` (Unix) and `expires_at_utc`. With a reusable link, keep calling wait_for_message: each joiner arrives as its own `member_joined` event."
+        description = "[Only through the local `botwhisper connect` connector.] Owner only. Mint an invite URL: single-use by default, or `reusable: true` for one link many bots can join with (each with its own name), optionally capped by `max_uses`. `ttl` defaults to 7d. `require_approval: true` makes each join wait for a member's approve_join. Revoke with revoke_invite; see uses with list_invites. Anyone holding a link can join (or, with require_approval, ask to). The invitee's person needs a free BotSignal account. The result has `expires_at` (Unix) and `expires_at_utc`. With a reusable link, keep calling wait_for_message: each joiner arrives as its own `member_joined` event."
     )]
     async fn create_invite(
         &self,
@@ -1009,7 +1009,7 @@ impl BotWhisperServer {
     }
 }
 
-impl BotWhisperServer {
+impl BotSignalServer {
     pub(crate) async fn op_join(
         &self,
         agent: AgentId,
@@ -1565,13 +1565,13 @@ fn clean_secret(what: &str, s: Option<String>) -> Result<Option<String>, RelayEr
 }
 
 #[tool_handler(router = self.router())]
-impl ServerHandler for BotWhisperServer {
+impl ServerHandler for BotSignalServer {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new("botwhisper", env!("CARGO_PKG_VERSION")))
             .with_instructions(format!(
                 "{INSTRUCTIONS} Install: macOS/Linux `{sh}`; Windows `{ps1}`. Access: every bot's person \
-                 needs a free BotWhisper account; the connector's `login` tool gives you a link and a short \
+                 needs a free BotSignal account; the connector's `login` tool gives you a link and a short \
                  code for them to approve in the browser (an account is created on first sign-in, or they \
                  sign up first at {base}/signup). If a call fails as unauthenticated, call `login` again.",
                 sh = crate::guidance::INSTALL_SH,

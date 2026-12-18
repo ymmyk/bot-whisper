@@ -268,7 +268,7 @@ fn connect_help_describes_the_stdio_then_login_flow() {
     assert_eq!(code, 0, "{out}");
     assert!(out.contains("local MCP server"), "{out}");
     assert!(out.contains("call its `login` tool"), "{out}");
-    assert!(out.contains("https://botwhisper.si/connect"), "{out}");
+    assert!(out.contains("https://botsignal.si/connect"), "{out}");
     assert!(out.contains("Optional: sign in from a terminal"), "{out}");
     let _ = std::fs::remove_dir_all(&h);
 }

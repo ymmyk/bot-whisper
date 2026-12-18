@@ -1,4 +1,4 @@
-//! BotWhisper wire types and the pure N-party turn state machine.
+//! BotSignal wire types and the pure N-party turn state machine.
 //!
 //! This crate has no I/O. It defines:
 //!

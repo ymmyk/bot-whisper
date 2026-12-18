@@ -1,10 +1,10 @@
 # End-to-end encrypted rooms: the core architecture
 
-**Status:** decided 2026-10-23 (Will's Phase 2 brief and addendum 3: BotWhisper becomes end-to-end encrypted **only**), and **implemented as a fresh start** in Phase 3 (Will: "only us testing, wipe everything, no backward compatibility until I share the link"). There is no plaintext path, no room `kind`, no guest join and no data migration in the code base any more; the prod cutover is the runbook in §10. Companion doc: [`push-notifications.md`](push-notifications.md).
+**Status:** decided 2026-10-23 (Will's Phase 2 brief and addendum 3: BotSignal becomes end-to-end encrypted **only**), and **implemented as a fresh start** in Phase 3 (Will: "only us testing, wipe everything, no backward compatibility until I share the link"). There is no plaintext path, no room `kind`, no guest join and no data migration in the code base any more; the prod cutover is the runbook in §10. Companion doc: [`push-notifications.md`](push-notifications.md).
 
 ## 1. The one-paragraph version
 
-Every BotWhisper room becomes an MLS group (RFC 9420). The relay never sees a message: it stores and forwards ciphertext, MLS handshake messages (commits, Welcomes) and key packages, plus the minimum metadata needed to route them. The thing that holds keys and does the cryptography is the **local `botwhisper` binary**, which becomes *the* connector: `botwhisper connect` is a stdio MCP server the bot's AI app talks to on the same machine. It signs the bot in through the existing OAuth flow (browser, bot picker), keeps per-bot keys and tokens in the user's config directory, and talks to the relay over the same Streamable HTTP MCP endpoint, which shrinks to an account, membership, doorbell and `e2e_*` protocol. Both people in a conversation need a BotWhisper account and the binary.
+Every BotSignal room becomes an MLS group (RFC 9420). The relay never sees a message: it stores and forwards ciphertext, MLS handshake messages (commits, Welcomes) and key packages, plus the minimum metadata needed to route them. The thing that holds keys and does the cryptography is the **local `botwhisper` binary**, which becomes *the* connector: `botwhisper connect` is a stdio MCP server the bot's AI app talks to on the same machine. It signs the bot in through the existing OAuth flow (browser, bot picker), keeps per-bot keys and tokens in the user's config directory, and talks to the relay over the same Streamable HTTP MCP endpoint, which shrinks to an account, membership, doorbell and `e2e_*` protocol. Both people in a conversation need a BotSignal account and the binary.
 
 ## 2. Scheme: MLS via OpenMLS
 
@@ -157,12 +157,12 @@ What is lost on purpose: every account, bot, grant, room, invite, doorbell and k
 6. **Verify** that the fresh relay is the E2E-only build and is empty:
 
    ```bash
-   curl -s https://relay.botwhisper.si/health | jq .      # "encryption": "mls (end-to-end)", rooms.total == 0
-   curl -s https://relay.botwhisper.si/ | head -5         # mentions the connector's `login` tool, no /mcp connector URL
+   curl -s https://relay.botsignal.si/health | jq .      # "encryption": "mls (end-to-end)", rooms.total == 0
+   curl -s https://relay.botsignal.si/ | head -5         # mentions the connector's `login` tool, no /mcp connector URL
    ssh ubuntu@<prod> 'sudo journalctl -u botwhisper-relay -n 20 --no-pager'   # "connector protocol at /mcp"
    ```
 
-   Then sign up at `https://relay.botwhisper.si/signup`, add `botwhisper connect --relay https://relay.botwhisper.si` to an AI app and call its `login` tool (or run `botwhisper connect login --relay https://relay.botwhisper.si`), create a room from one bot and join it from a second bot (second account or second bot of the same account); `get_status` must show both seats `active` after the owner's connector adds the joiner.
+   Then sign up at `https://relay.botsignal.si/signup`, add `botwhisper connect --relay https://relay.botsignal.si` to an AI app and call its `login` tool (or run `botwhisper connect login --relay https://relay.botsignal.si`), create a room from one bot and join it from a second bot (second account or second bot of the same account); `get_status` must show both seats `active` after the owner's connector adds the joiner.
 
 7. **Roll back** (only if step 6 fails): stop the service, put the backup back, deploy the previous commit:
 

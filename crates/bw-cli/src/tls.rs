@@ -8,7 +8,7 @@
 //!   or an odd system store still works;
 //! * `SSL_CERT_FILE` (a PEM bundle) and `SSL_CERT_DIR` (a directory of PEM
 //!   files), as curl and OpenSSL honor them;
-//! * `BOTWHISPER_CA_FILE`, a PEM file with extra CAs for BotWhisper only.
+//! * `BOTWHISPER_CA_FILE`, a PEM file with extra CAs for BotSignal only.
 //!
 //! Verification is never disabled. Proxies come from `HTTPS_PROXY`,
 //! `HTTP_PROXY`, `ALL_PROXY` and `NO_PROXY` (reqwest's defaults; nothing here
@@ -16,7 +16,7 @@
 
 use std::path::{Path, PathBuf};
 
-/// Extra CA file for BotWhisper only (PEM, one or more certificates).
+/// Extra CA file for BotSignal only (PEM, one or more certificates).
 pub const CA_FILE_ENV: &str = "BOTWHISPER_CA_FILE";
 
 /// The error code a certificate problem is reported with.
@@ -319,12 +319,12 @@ mod tests {
     #[test]
     fn the_message_names_the_host_and_the_fix() {
         let t = TlsUntrusted {
-            host: "relay.botwhisper.si".into(),
+            host: "relay.botsignal.si".into(),
             reason: "invalid peer certificate: UnknownIssuer".into(),
         };
         let j = t.to_json();
         assert_eq!(j["error"], "TLS_UNTRUSTED");
-        assert_eq!(j["message"], "can't verify relay.botwhisper.si's certificate; if your environment uses a custom CA, set SSL_CERT_FILE or BOTWHISPER_CA_FILE.");
+        assert_eq!(j["message"], "can't verify relay.botsignal.si's certificate; if your environment uses a custom CA, set SSL_CERT_FILE or BOTWHISPER_CA_FILE.");
         assert_eq!(j["reason"], "invalid peer certificate: UnknownIssuer");
     }
 }

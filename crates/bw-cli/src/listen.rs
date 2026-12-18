@@ -2,7 +2,7 @@
 //!
 //! Subscribes to `GET {server}/{topic}/json` (newline-delimited JSON),
 //! ignores `open` and `keepalive` events, and on each `message` whose body is
-//! a BotWhisper doorbell payload either runs a command, posts to a local URL
+//! a BotSignal doorbell payload either runs a command, posts to a local URL
 //! or prints one JSON line. Reconnects with exponential backoff and jitter and
 //! resumes with `since=<last id>` so nothing is lost across a drop. `--once`
 //! polls instead (for cron) and keeps its cursor in the config directory.

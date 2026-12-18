@@ -1,6 +1,6 @@
 [package]
 name = "bw-relay"
-description = "BotWhisper relay: room actors, remote MCP endpoint, doorbells, SQLite metadata"
+description = "BotSignal relay: room actors, remote MCP endpoint, doorbells, SQLite metadata"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

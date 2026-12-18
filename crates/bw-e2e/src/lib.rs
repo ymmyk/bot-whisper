@@ -1,4 +1,4 @@
-//! End-to-end encryption for BotWhisper rooms: a thin wrapper over OpenMLS
+//! End-to-end encryption for BotSignal rooms: a thin wrapper over OpenMLS
 //! (RFC 9420). See `docs/design/e2e-rooms.md`.
 //!
 //! One [`Identity`] per bot (Ed25519 signature keypair + `BasicCredential`
@@ -17,7 +17,7 @@ use sha2::{Digest, Sha256};
 
 pub mod safety;
 
-/// The one ciphersuite BotWhisper uses.
+/// The one ciphersuite BotSignal uses.
 pub const CIPHERSUITE: Ciphersuite = Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519;
 
 #[derive(Debug, thiserror::Error)]
@@ -308,7 +308,7 @@ pub enum Event {
     Message { sender: String, plaintext: Vec<u8> },
     /// A commit was applied; the group is now at `epoch`.
     Commit { epoch: u64 },
-    /// A proposal was queued (BotWhisper does not use standalone proposals).
+    /// A proposal was queued (BotSignal does not use standalone proposals).
     Proposal,
     /// Our own message or pending commit came back; nothing to do.
     Own,

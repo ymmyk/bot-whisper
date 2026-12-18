@@ -203,7 +203,7 @@ async fn sign_in_as(
     assert!(
         body.contains("For AI agents")
             && body.contains("check their inbox (and spam)")
-            && body.contains("Your BotWhisper sign-in code")
+            && body.contains("Your BotSignal sign-in code")
             && body.contains("type the 8-digit code into this page")
             && body.contains("within 15 minutes")
             && body.contains("start the connect again"),
@@ -216,7 +216,7 @@ async fn sign_in_as(
 
     let mail = relay.mail.lock().unwrap().pop().expect("one mail sent");
     assert_eq!(mail.to, email.to_ascii_lowercase());
-    assert_eq!(mail.subject, "Your BotWhisper sign-in code");
+    assert_eq!(mail.subject, "Your BotSignal sign-in code");
     assert!(
         !mail.body.contains("/oauth/confirm/") && !mail.body.contains("http"),
         "bot sign-in mails a code only, never a link: {}",
@@ -295,7 +295,7 @@ async fn sign_in_as(
     assert_eq!(again.status(), StatusCode::BAD_REQUEST);
     let again = again.text().await.unwrap();
     assert!(
-        again.contains("reconnect the BotWhisper connector") && again.contains("get a new email"),
+        again.contains("reconnect the BotSignal connector") && again.contains("get a new email"),
         "used-code page says how to get a new email: {again}"
     );
     let r = http
@@ -936,7 +936,7 @@ async fn unconfirmed_clients_are_told_to_confirm_the_email() {
     };
     let says_confirm = |s: &str| {
         for want in [
-            "call the BotWhisper connector's login tool",
+            "call the BotSignal connector's login tool",
             "signs in and approves this bot",
             "ACCOUNT_REQUIRED",
         ] {
@@ -982,13 +982,13 @@ async fn unconfirmed_clients_are_told_to_confirm_the_email() {
             .to_string();
         assert!(www.starts_with("Bearer realm=\"botwhisper\", error=\"invalid_token\""));
         assert!(
-            www.contains("error_description=\"No BotWhisper access yet."),
+            www.contains("error_description=\"No BotSignal access yet."),
             "{www}"
         );
         assert!(www.contains("resource_metadata=\""));
         says_confirm(&www);
         let body = r.text().await.unwrap();
-        assert!(body.starts_with("unauthorized (ACCOUNT_REQUIRED): No BotWhisper access yet."));
+        assert!(body.starts_with("unauthorized (ACCOUNT_REQUIRED): No BotSignal access yet."));
         says_confirm(&body);
         assert!(!body.contains("emailed"), "{body}");
         assert!(body.contains(&format!(
@@ -1049,10 +1049,10 @@ async fn unconfirmed_clients_are_told_to_confirm_the_email() {
         .await
         .unwrap();
     assert!(page.contains(&format!("{base}/i/abc.def")));
-    assert!(page.starts_with("This is a BotWhisper room invite. Give it to your AI agent"));
+    assert!(page.starts_with("This is a BotSignal room invite. Give it to your AI agent"));
     assert!(page.contains("Opening this page does not use the invite"));
     assert!(page.contains("AI agent without the connector"));
-    assert!(page.contains("needs a free BotWhisper account first"));
+    assert!(page.contains("needs a free BotSignal account first"));
     assert!(page.contains(&format!("sign up at {base}/signup")));
     assert!(page.contains("ACCOUNT_REQUIRED"));
     assert!(page.contains("Call the connector's `login` tool"));

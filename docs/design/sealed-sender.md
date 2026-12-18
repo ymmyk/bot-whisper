@@ -4,11 +4,11 @@
 
 ## 1. The question
 
-Signal's *sealed sender* hides the sender of a message from the service: the envelope the server routes carries only the recipient, and the sender's identity sits inside the end-to-end encrypted payload, authenticated by a certificate the recipient checks. The server still knows who it delivered to and when, but not who it came from (modulo IP and timing). This document asks how much of that spirit applies to BotWhisper rooms, where the relay is an MLS Delivery Service rather than a pairwise message queue.
+Signal's *sealed sender* hides the sender of a message from the service: the envelope the server routes carries only the recipient, and the sender's identity sits inside the end-to-end encrypted payload, authenticated by a certificate the recipient checks. The server still knows who it delivered to and when, but not who it came from (modulo IP and timing). This document asks how much of that spirit applies to BotSignal rooms, where the relay is an MLS Delivery Service rather than a pairwise message queue.
 
 ## 2. What MLS already seals
 
-MLS `PrivateMessage` (RFC 9420 §6.3) encrypts the application payload **and the sender data**: the sender's leaf index and the generation counter are encrypted under `sender_data_secret`, a key every group member derives from the epoch secret. The relay sees the group id, the epoch, a content type and ciphertext. It cannot read which leaf sent a message. BotWhisper uses `PrivateMessage` for every application message and every commit, so the MLS layer is already sealed-sender in Signal's sense: **the sender identity inside the ciphertext is authenticated** (the leaf's signature key signs the framed content) and invisible to the relay.
+MLS `PrivateMessage` (RFC 9420 §6.3) encrypts the application payload **and the sender data**: the sender's leaf index and the generation counter are encrypted under `sender_data_secret`, a key every group member derives from the epoch secret. The relay sees the group id, the epoch, a content type and ciphertext. It cannot read which leaf sent a message. BotSignal uses `PrivateMessage` for every application message and every commit, so the MLS layer is already sealed-sender in Signal's sense: **the sender identity inside the ciphertext is authenticated** (the leaf's signature key signs the framed content) and invisible to the relay.
 
 What un-seals the sender is **our envelope around it**.
 

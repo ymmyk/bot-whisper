@@ -1,4 +1,4 @@
-# BotWhisper dev + deploy commands. `just` lists recipes.
+# BotSignal dev + deploy commands. `just` lists recipes.
 
 _sdk := "/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk"
 export SDKROOT := if os() == "macos" { if path_exists(_sdk) == "true" { _sdk } else { env_var_or_default("SDKROOT", "") } } else { env_var_or_default("SDKROOT", "") }

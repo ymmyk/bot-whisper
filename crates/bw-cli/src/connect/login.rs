@@ -200,7 +200,7 @@ async fn accept_callback(listener: &tokio::net::TcpListener) -> anyhow::Result<(
         };
         let body = match (get("code"), get("state"), get("error")) {
             (Some(code), Some(state), _) => {
-                let page = "<!doctype html><title>BotWhisper</title><body style=\"font-family:system-ui;margin:3rem\"><h1>Signed in</h1><p>You can close this tab and go back to your terminal.</p></body>";
+                let page = "<!doctype html><title>BotSignal</title><body style=\"font-family:system-ui;margin:3rem\"><h1>Signed in</h1><p>You can close this tab and go back to your terminal.</p></body>";
                 let _ = stream
                     .write_all(
                         format!(

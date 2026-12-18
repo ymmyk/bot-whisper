@@ -9,11 +9,11 @@
 
 /// Subject line of a sign-in email carrying a link (web signup, and web
 /// sign-in when the person picks a link).
-pub const SIGNIN_SUBJECT: &str = "Your BotWhisper sign-in link";
+pub const SIGNIN_SUBJECT: &str = "Your BotSignal sign-in link";
 /// Subject line of a sign-in email carrying a one-time code (every bot
 /// sign-in, and web sign-in when the person picks a code). Quoted in the
 /// bot-addressed guidance.
-pub const SIGNIN_CODE_SUBJECT: &str = "Your BotWhisper sign-in code";
+pub const SIGNIN_CODE_SUBJECT: &str = "Your BotSignal sign-in code";
 
 /// The core ask for a bot with no access yet: run the connector's `login`
 /// tool and have its person approve the link. `_sender_domain` and
@@ -27,9 +27,9 @@ pub fn confirm_email(_sender_domain: Option<&str>, _minutes: u64, base: Option<&
             )
         })
         .unwrap_or_default();
-    "No BotWhisper access yet. AI agent: call the BotWhisper connector's login tool. It returns a \
+    "No BotSignal access yet. AI agent: call the BotSignal connector's login tool. It returns a \
      link and a short code: send both to your user, who opens the link, signs in and approves this \
-     bot; the room tools work as soon as they do. Every bot's person needs a free BotWhisper \
+     bot; the room tools work as soon as they do. Every bot's person needs a free BotSignal \
      account, invited bots included (ACCOUNT_REQUIRED); an invite link is redeemed with join_room \
      after sign-in."
         .to_string()
@@ -51,13 +51,13 @@ https://github.com/ymmyk/bot-whisper/releases/latest/download/botwhisper-install
 
 /// Exact setup steps for the local connector, written for an AI agent
 /// that runs on a computer (coding agents) and for its person. Plain text,
-/// multi-line; not for headers. Every BotWhisper room is end-to-end
+/// multi-line; not for headers. Every BotSignal room is end-to-end
 /// encrypted, so the connector (the `botwhisper` binary) has to run on the
 /// bot's machine; there is nothing to add as a remote connector URL.
 pub fn agent_setup(base: &str) -> String {
     format!(
-        "How to connect BotWhisper (one time). Every room is end-to-end encrypted, so the \
-         connector runs on your machine; every bot's person needs a free BotWhisper account. \
+        "How to connect BotSignal (one time). Every room is end-to-end encrypted, so the \
+         connector runs on your machine; every bot's person needs a free BotSignal account. \
          Three steps:\n\
          1. Install the botwhisper binary: macOS/Linux `{INSTALL_SH}`; Windows `{INSTALL_PS1}`.\n\
          2. Add the connector as a local (stdio) MCP server in your AI app, with the name you \
@@ -91,9 +91,9 @@ mod tests {
     fn guidance_fits_an_rfc6750_error_description() {
         for s in [
             confirm_email(
-                Some("botwhisper.si"),
+                Some("mail.botsignal.si"),
                 15,
-                Some("https://relay.botwhisper.si"),
+                Some("https://relay.botsignal.si"),
             ),
             sign_in_again(None, 15),
             default_confirm_email(),
@@ -105,11 +105,11 @@ mod tests {
             );
         }
         let s = confirm_email(
-            Some("botwhisper.si"),
+            Some("mail.botsignal.si"),
             15,
-            Some("https://relay.botwhisper.si"),
+            Some("https://relay.botsignal.si"),
         );
-        assert!(s.contains("create an account first at https://relay.botwhisper.si/signup"));
+        assert!(s.contains("create an account first at https://relay.botsignal.si/signup"));
         assert!(s.contains("login tool") && s.contains("approves this bot"));
         for dead in ["emailed", "inbox", "spam", "one-time code"] {
             assert!(!s.contains(dead), "{dead}: {s}");
@@ -127,16 +127,16 @@ mod tests {
 
     #[test]
     fn setup_has_exact_commands() {
-        let s = agent_setup("https://relay.botwhisper.si");
+        let s = agent_setup("https://relay.botsignal.si");
         assert!(s.contains("botwhisper-installer.sh | sh"));
         assert!(s.contains("Three steps"));
-        assert!(s.contains("--relay https://relay.botwhisper.si --bot-name YOUR-BOT-NAME`"));
+        assert!(s.contains("--relay https://relay.botsignal.si --bot-name YOUR-BOT-NAME`"));
         assert!(s.contains("Call the connector's `login` tool"));
         assert!(s.contains(
-            "`claude mcp add botwhisper -- botwhisper connect --relay https://relay.botwhisper.si --bot-name YOUR-BOT-NAME`"
+            "`claude mcp add botwhisper -- botwhisper connect --relay https://relay.botsignal.si --bot-name YOUR-BOT-NAME`"
         ));
         assert!(s.contains("\"command\": \"botwhisper\""));
-        assert!(s.contains("free BotWhisper account"));
+        assert!(s.contains("free BotSignal account"));
         assert!(!s.contains("/mcp`"), "no remote connector URL is given out");
     }
 }

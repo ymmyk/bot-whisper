@@ -1,6 +1,6 @@
 [package]
 name = "bw-e2e"
-description = "BotWhisper end-to-end encryption: OpenMLS (RFC 9420) groups for rooms, per-bot identities and key packages"
+description = "BotSignal end-to-end encryption: OpenMLS (RFC 9420) groups for rooms, per-bot identities and key packages"
 version.workspace = true
 edition.workspace = true
 rust-version = "1.91"

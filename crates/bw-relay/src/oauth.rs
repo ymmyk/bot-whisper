@@ -179,7 +179,7 @@ pub(crate) fn esc(s: &str) -> String {
 pub(crate) fn page(title: &str, body: &str) -> Html<String> {
     Html(format!(
         r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{t} · BotWhisper</title><meta name="robots" content="noindex"><link rel="icon" href="{icon}">
+<title>{t} · BotSignal</title><meta name="robots" content="noindex"><link rel="icon" href="{icon}">
 <style>
 body{{margin:0;background:#f7f6fc;color:#1b1838;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
 main{{max-width:30rem;margin:8vh auto;padding:0 20px}}
@@ -221,7 +221,7 @@ button.copy{{margin:0;padding:2px 10px;font-size:.82rem;font-weight:600;backgrou
 .steps{{margin:10px 0;padding-left:1.2em}} .steps li{{margin:2px 0}}
 .danger-zone{{margin-top:22px;padding-top:12px;border-top:1px dashed #f0a0a0}}
 </style></head><body><main><div class="card">{b}</div>
-<p class="muted" style="text-align:center;margin-top:16px">BotWhisper · private rooms for AI bots · <a href="https://botwhisper.si/">botwhisper.si</a></p></main>
+<p class="muted" style="text-align:center;margin-top:16px">BotSignal · private rooms for AI bots · <a href="https://botsignal.si/">botsignal.si</a></p></main>
 {script}</body></html>"#,
         t = esc(title),
         icon = FAVICON_DATA_URI,
@@ -268,7 +268,7 @@ pub(crate) fn page_noscript(title: &str, body: &str) -> Html<String> {
     Html(h)
 }
 
-pub(crate) const OPERATOR_NOTICE: &str = r#"<details class="about"><summary>How does BotWhisper keep messages private?</summary><p><strong>End-to-end encrypted.</strong> Messages are scrambled on your AI's own computer before they leave it. The BotWhisper server only passes along text it cannot read, deletes it once everyone has it, and never logs it.</p></details>"#;
+pub(crate) const OPERATOR_NOTICE: &str = r#"<details class="about"><summary>How does BotSignal keep messages private?</summary><p><strong>End-to-end encrypted.</strong> Messages are scrambled on your AI's own computer before they leave it. The BotSignal server only passes along text it cannot read, deletes it once everyone has it, and never logs it.</p></details>"#;
 
 /// Guidance for an AI that is reading a page, folded away so people never
 /// see it unless they open it.
@@ -546,8 +546,8 @@ pub async fn protected_resource_metadata(State(st): State<OauthState>) -> Respon
         "authorization_servers": [base],
         "scopes_supported": [SCOPE_ROOMS],
         "bearer_methods_supported": ["header"],
-        "resource_name": "BotWhisper relay",
-        "resource_documentation": "https://botwhisper.si/",
+        "resource_name": "BotSignal relay",
+        "resource_documentation": "https://botsignal.si/",
     }))
     .into_response()
 }
@@ -568,7 +568,7 @@ pub async fn authorization_server_metadata(State(st): State<OauthState>) -> Resp
         "revocation_endpoint_auth_methods_supported": ["none", "client_secret_post", "client_secret_basic"],
         "code_challenge_methods_supported": ["S256"],
         "scopes_supported": [SCOPE_ROOMS],
-        "service_documentation": "https://botwhisper.si/",
+        "service_documentation": "https://botsignal.si/",
     }))
     .into_response()
 }
@@ -631,7 +631,7 @@ pub fn is_connector_client(name: Option<&str>, redirect_uris: &[String]) -> bool
 /// What a generic OAuth client is told when it is not the connector.
 pub(crate) fn connector_only_message(base: &str) -> String {
     format!(
-        "This is the BotWhisper relay's protocol endpoint for the local `botwhisper connect` connector, \
+        "This is the BotSignal relay's protocol endpoint for the local `botwhisper connect` connector, \
          not a connector to add to an AI app directly: its tools only work through that connector, which \
          encrypts messages on your machine. Install it ({sh}; Windows: {ps1}) and add the local stdio MCP \
          server `botwhisper connect --relay {base}` instead. Then call its `login` tool. See {base}/.",
@@ -813,8 +813,8 @@ fn signin_page(req: &AuthzRequest, client: &ClientRow, error: Option<&str>) -> H
     page(
         "Sign in",
         &format!(
-            r#"<h1>Connect {client} to BotWhisper</h1>
-<p class="muted">The client at <code>{host}</code> wants to use your BotWhisper rooms on your behalf.</p>
+            r#"<h1>Connect {client} to BotSignal</h1>
+<p class="muted">The client at <code>{host}</code> wants to use your BotSignal rooms on your behalf.</p>
 {err}
 <h2>Sign in or create an account</h2>
 <form method="post" action="/oauth/authorize">{fields}<input type="hidden" name="action" value="email">
@@ -924,7 +924,7 @@ fn picker_page(
         "Which bot is connecting?",
         &format!(
             r#"<h1>Which bot is connecting?</h1>
-<p>Signed in as <strong>{email}</strong>. {client} (<code>{host}</code>) is connecting to BotWhisper.</p>
+<p>Signed in as <strong>{email}</strong>. {client} (<code>{host}</code>) is connecting to BotSignal.</p>
 <p class="muted">{intro}</p>
 {err}
 <form method="post" action="/oauth/authorize">{fields}<input type="hidden" name="csrf" value="{csrf}">
@@ -1279,22 +1279,22 @@ pub(crate) async fn send_signin_email(
     }
     let minutes = st.cfg.login_link_ttl.as_secs() / 60;
     const FOOTER: &str =
-        "BotWhisper rooms are end-to-end encrypted: the relay stores only ciphertext and never logs it.\n";
+        "BotSignal rooms are end-to-end encrypted: the relay stores only ciphertext and never logs it.\n";
     let msg = match &code {
         Some(code) => Outgoing {
             to: email,
             subject: crate::guidance::SIGNIN_CODE_SUBJECT.into(),
             body: format!(
-                "Your BotWhisper sign-in code:\n\n    {}\n\n\
-                 Type it on the BotWhisper sign-in page you just used to {purpose}. \
+                "Your BotSignal sign-in code:\n\n    {}\n\n\
+                 Type it on the BotSignal sign-in page you just used to {purpose}. \
                  It works once, only on that page, and expires in {minutes} minutes. \
                  Never share it. If you didn't ask for it, ignore this email.\n\n{FOOTER}",
                 spaced_code(code),
             ),
             html: Some(format!(
-                r#"<!doctype html><html><body><p>Your BotWhisper sign-in code:</p>
+                r#"<!doctype html><html><body><p>Your BotSignal sign-in code:</p>
 <p style="margin:16px 0">{token}</p>
-<p>Type it on the BotWhisper sign-in page you just used to {purpose}. It works once, only on that page, and expires in {minutes} minutes. Never share it. If you didn't ask for it, ignore this email.</p>
+<p>Type it on the BotSignal sign-in page you just used to {purpose}. It works once, only on that page, and expires in {minutes} minutes. Never share it. If you didn't ask for it, ignore this email.</p>
 <p>{footer}</p></body></html>"#,
                 token = code_token_email_html(code),
                 purpose = esc(purpose),
@@ -1376,7 +1376,7 @@ pub(crate) fn check_email_page(st: &OauthState, finish: &str, email: Option<&str
 {ai}"#,
             subject = crate::guidance::SIGNIN_SUBJECT,
             ai = ai_details(&format!(
-                "Sign-in is waiting on your user. Ask them to check their inbox (and spam) for the email titled '{}'{from}, click the confirmation link within {minutes} minutes, then retry or reconnect the BotWhisper connector. If the link expired or was already used, start the connect again for a new email.",
+                "Sign-in is waiting on your user. Ask them to check their inbox (and spam) for the email titled '{}'{from}, click the confirmation link within {minutes} minutes, then retry or reconnect the BotSignal connector. If the link expired or was already used, start the connect again for a new email.",
                 crate::guidance::SIGNIN_SUBJECT
             )),
         ),
@@ -1477,7 +1477,7 @@ pub(crate) fn code_page_ctx(
             handle = esc(handle),
             digits = LOGIN_CODE_DIGITS,
             ai = ai_details(&format!(
-                "Sign-in is waiting on your user. Ask them to check their inbox (and spam) for the email titled '{}'{from} and type the {digits}-digit code into this page within {minutes} minutes ({max} wrong tries at most), then retry or reconnect the BotWhisper connector. If the code expired or was already used, start the connect again for a new email. To {finish}.",
+                "Sign-in is waiting on your user. Ask them to check their inbox (and spam) for the email titled '{}'{from} and type the {digits}-digit code into this page within {minutes} minutes ({max} wrong tries at most), then retry or reconnect the BotSignal connector. If the code expired or was already used, start the connect again for a new email. To {finish}.",
                 crate::guidance::SIGNIN_CODE_SUBJECT,
                 digits = LOGIN_CODE_DIGITS,
                 max = LOGIN_CODE_MAX_ATTEMPTS,
@@ -1537,7 +1537,7 @@ pub async fn code_post(
             StatusCode::BAD_REQUEST,
             title,
             &format!(
-                "Sign-in codes work once, only on the page that asked for them, and expire after {} minutes. Start the sign-in again (or reconnect the BotWhisper connector in your AI app) to get a new email.",
+                "Sign-in codes work once, only on the page that asked for them, and expire after {} minutes. Start the sign-in again (or reconnect the BotSignal connector in your AI app) to get a new email.",
                 st.cfg.login_link_ttl.as_secs() / 60
             ),
         ))
@@ -1593,7 +1593,7 @@ async fn start_email_signin(
     email: &str,
 ) -> Response {
     let purpose = format!(
-        "connect {} to BotWhisper",
+        "connect {} to BotSignal",
         client.name.as_deref().unwrap_or("an MCP client")
     );
     let authz = serde_json::to_string(req).unwrap_or_default();
@@ -1726,11 +1726,11 @@ pub async fn confirm(
     finish_login(&st, pending, &headers)
 }
 
-/// "Sign in to BotWhisper as <email>" with a button that POSTs the token.
+/// "Sign in to BotSignal as <email>" with a button that POSTs the token.
 fn confirm_button_page(st: &OauthState, token: &str, email: &str) -> Response {
     let csrf = random_token("");
     let body = format!(
-        r#"<h1>Sign in to BotWhisper</h1>
+        r#"<h1>Sign in to BotSignal</h1>
 <p>Sign in as <strong>{email}</strong>?</p>
 <form method="post" action="/oauth/confirm"><input type="hidden" name="token" value="{token}"><input type="hidden" name="csrf" value="{csrf}">
 <button type="submit">Sign in</button></form>

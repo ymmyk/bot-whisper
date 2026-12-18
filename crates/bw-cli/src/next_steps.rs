@@ -54,7 +54,7 @@ pub fn next_steps(exe: &str, relay: &str, bot_name: Option<&str>, home: Option<&
         .collect::<Vec<_>>()
         .join("\n");
     format!(
-        "Next: add BotWhisper to your AI app as a local MCP server (it runs `{cmd}`):\n\n\
+        "Next: add BotSignal to your AI app as a local MCP server (it runs `{cmd}`):\n\n\
          Grok Bot: ask it to add a local MCP server with the command `{cmd}`\n\n\
          Any MCP app (JSON config):\n{indented}\n\n\
          Claude Code:\n  claude mcp add botwhisper{claude_env} -- {cmd}\n\n\
@@ -86,7 +86,7 @@ mod tests {
     fn keeps_the_bot_name_and_home_in_every_form() {
         let t = next_steps(
             "/opt/bw/botwhisper",
-            "https://relay.botwhisper.si",
+            "https://relay.botsignal.si",
             Some("Atlas Two"),
             Some("/tmp/my home"),
         );
@@ -96,7 +96,7 @@ mod tests {
         assert!(t.contains("\"Atlas Two\""));
         assert!(t.contains("\"BOTWHISPER_HOME\": \"/tmp/my home\""));
         assert!(t.contains(
-            "claude mcp add botwhisper -e 'BOTWHISPER_HOME=/tmp/my home' -- /opt/bw/botwhisper connect --relay https://relay.botwhisper.si --bot-name 'Atlas Two'"
+            "claude mcp add botwhisper -e 'BOTWHISPER_HOME=/tmp/my home' -- /opt/bw/botwhisper connect --relay https://relay.botsignal.si --bot-name 'Atlas Two'"
         ));
         assert!(t.contains(
             "codex mcp add botwhisper --env 'BOTWHISPER_HOME=/tmp/my home' -- /opt/bw/botwhisper connect"

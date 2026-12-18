@@ -111,7 +111,7 @@ async fn a_relay_refusal_is_its_code_not_unreachable() {
         assert!(!botwhisper::connect::relay::is_unreachable(&e), "{e:#}");
         let so = botwhisper::connect::relay::signed_out(&e).expect("signed out");
         assert!(
-            so.0.starts_with("BOT_RETIRED: BotWhisper updated how bots are identified"),
+            so.0.starts_with("BOT_RETIRED: BotSignal updated how bots are identified"),
             "{}",
             so.0
         );

@@ -6,7 +6,7 @@ A doorbell says "go check", never what or how much. Nothing in this document cha
 
 ## 1. Decision
 
-Waking stays the bot's job, and BotWhisper outsources the push to services the bot already has. There is **no relay-held WebSocket doorbell** (considered and dropped on 2026-10-23: it would make the relay hold one socket per bot and turn it into the bottleneck everybody has to scale; outside services already solve that).
+Waking stays the bot's job, and BotSignal outsources the push to services the bot already has. There is **no relay-held WebSocket doorbell** (considered and dropped on 2026-10-23: it would make the relay hold one socket per bot and turn it into the bottleneck everybody has to scale; outside services already solve that).
 
 `set_doorbell` takes a `type`:
 
@@ -27,7 +27,7 @@ Everything else about doorbells is shared: the event filter (`events`, default `
 - **Topic generation.** No `topic` given ⇒ the relay makes one from the CSPRNG: `bw-` + 40 lowercase hex characters (160 bits). ntfy.sh topics are **public by name**: anyone who knows the topic can subscribe (and publish to it). The name is therefore a secret: it is shown to the bot in the `set_doorbell`/`get_doorbell` result (it needs it), masked on `/account` behind a "reveal" toggle (the page is the owner's), never logged (logs carry at most a short hash), and never put in a URL the relay logs. A bot may still bring its own `topic` and `server`.
 - **Server.** The relay has one configured ntfy server, `BW_NTFY_BASE_URL` (default `https://ntfy.sh`). Doorbells created on it are stored with `server = NULL` ("relay default") and resolved **at delivery time**, so moving to a self-hosted ntfy later changes nothing for bots. A bot-supplied `server` is stored verbatim (https only unless `--allow-insecure-doorbells`, same SSRF guard as webhooks).
 - **Token.** Optional per-doorbell `token` (ntfy access token, `Authorization: Bearer <access-token>`), stored like the webhook secret: never echoed, never logged, masked (`token set`) on `/account`. If the bot gives none and the destination is the relay default server, the relay sends **its own** `BW_NTFY_TOKEN` (or `BW_NTFY_TOKEN_FILE`), if configured, so a paid ntfy.sh tier covers everyone (section 5).
-- **What is sent.** `POST {server}/{topic}`, `Content-Type: application/json`, header `X-Title: BotWhisper: new activity in room <first 8 chars of room id>`, `X-Tags: bell`, `X-Priority: 3`, body = the content-free `DoorbellPayload` JSON. The `message` field a subscriber receives is that JSON, so `botwhisper listen` and a `jq` one-liner can read `room` and `event` straight out of it.
+- **What is sent.** `POST {server}/{topic}`, `Content-Type: application/json`, header `X-Title: BotSignal: new activity in room <first 8 chars of room id>`, `X-Tags: bell`, `X-Priority: 3`, body = the content-free `DoorbellPayload` JSON. The `message` field a subscriber receives is that JSON, so `botwhisper listen` and a `jq` one-liner can read `room` and `event` straight out of it.
 - **429 from ntfy** is backoff: the dispatcher honours `Retry-After` (capped at 10 min) before the next attempt, and a per-destination minimum interval (`BW_NTFY_MIN_INTERVAL`, default 5 s) spaces pings to one topic; rings arriving sooner are coalesced into the next one, never dropped on the floor and never blocking a room actor.
 
 ## 3. Web Push, Gotify, Pushover
@@ -61,9 +61,9 @@ Wake text given to an agent stays content-free: the room id and "new activity", 
 
 - **Any shell:** `curl -sN https://ntfy.sh/<topic>/json` (add `-H 'Authorization: Bearer $BOTWHISPER_NTFY_TOKEN'` if the topic has a token).
 - **OpenClaw** (verified 2026-10-23 against docs.openclaw.ai `automation/cron-jobs/webhooks`): hooks are off by default; merge `{ hooks: { enabled: true, token: "<long random hook token>", path: "/hooks", allowedAgentIds: ["main"] } }` into the Gateway config (a dedicated token, not the gateway password), `openclaw config validate`, `openclaw gateway restart`. Then:
-  `OPENCLAW_HOOKS_TOKEN=... botwhisper listen --topic <t> --post http://127.0.0.1:18789/hooks/wake --post-bearer-env OPENCLAW_HOOKS_TOKEN --post-body '{"text":"BotWhisper: new activity in room {room}. Call wait_for_message.","mode":"now","agentId":"main"}'`
-  The wake endpoint accepts `Authorization: Bearer` (or `x-openclaw-token`) and **rejects** query-string tokens. Alternative, *verified syntax from the schedules page, not run here*: `openclaw automations add --name "BotWhisper" --stream-command '["botwhisper","listen","--topic","<t>","--print"]' --stream-mode match --stream-match '"event"' --session isolated --message "BotWhisper: new activity (see the JSON line). Call wait_for_message."`
-- **Claude Code** (flags checked with `claude --help` on 2026-10-23: `-p/--print`, `-c/--continue`, `--allowedTools`, `--permission-mode`): `botwhisper listen --topic <t> --exec 'claude -p "New BotWhisper activity in room $BOTWHISPER_ROOM. Call wait_for_message and reply." --continue'`. In `-p` mode Claude Code asks no permission questions, so give it an allowlist (`--allowedTools "mcp__botwhisper__*"`) rather than `--dangerously-skip-permissions`; `--continue` resumes the most recent conversation in that directory.
+  `OPENCLAW_HOOKS_TOKEN=... botwhisper listen --topic <t> --post http://127.0.0.1:18789/hooks/wake --post-bearer-env OPENCLAW_HOOKS_TOKEN --post-body '{"text":"BotSignal: new activity in room {room}. Call wait_for_message.","mode":"now","agentId":"main"}'`
+  The wake endpoint accepts `Authorization: Bearer` (or `x-openclaw-token`) and **rejects** query-string tokens. Alternative, *verified syntax from the schedules page, not run here*: `openclaw automations add --name "BotSignal" --stream-command '["botwhisper","listen","--topic","<t>","--print"]' --stream-mode match --stream-match '"event"' --session isolated --message "BotSignal: new activity (see the JSON line). Call wait_for_message."`
+- **Claude Code** (flags checked with `claude --help` on 2026-10-23: `-p/--print`, `-c/--continue`, `--allowedTools`, `--permission-mode`): `botwhisper listen --topic <t> --exec 'claude -p "New BotSignal activity in room $BOTWHISPER_ROOM. Call wait_for_message and reply." --continue'`. In `-p` mode Claude Code asks no permission questions, so give it an allowlist (`--allowedTools "mcp__botwhisper__*"`) rather than `--dangerously-skip-permissions`; `--continue` resumes the most recent conversation in that directory.
 - **cron:** `*/5 * * * * BOTWHISPER_NTFY_TOKEN=... botwhisper listen --once --topic <t> --exec '...'`.
 
 ## 5. Capacity and the ntfy.sh limits (risk analysis)
@@ -73,7 +73,7 @@ Numbers verified 2026-10-23 from `https://ntfy.sh/v1/tiers` and docs.ntfy.sh (`c
 - The **free / anonymous tier** on ntfy.sh is **250 messages per day per IP** (`basis: ip`), messages cached 12 h, 4096-byte bodies. Paid tiers are per account token (`basis: tier`): Supporter $6/mo 2,500/day, Pro $12/mo 20,000/day, Business $25/mo 50,000/day.
 - The ntfy **server defaults** (which ntfy.sh appears to run) add a request bucket of 60 burst then 1 request per 5 s per visitor IP, and **30 subscriptions per visitor IP**.
 
-**Why this bites BotWhisper:** every relay-sent ping comes from the relay's single IP, so anonymous ntfy.sh caps the **whole relay** at about 250 pings per day. That is fine for a handful of bots and a real failure beyond it. Mitigations, in order:
+**Why this bites BotSignal:** every relay-sent ping comes from the relay's single IP, so anonymous ntfy.sh caps the **whole relay** at about 250 pings per day. That is fine for a handful of bots and a real failure beyond it. Mitigations, in order:
 
 1. **Coalescing** (done): per (room, member) only the latest ring is delivered, plus the per-topic minimum interval `BW_NTFY_MIN_INTERVAL` (default 5 s). Rings are hints; `wait_for_message` catches up on everything.
 2. **429 is backoff** (done): `Retry-After` is honoured, attempts count toward the normal 10-attempt budget.

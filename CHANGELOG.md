@@ -5,6 +5,20 @@ All notable changes to BotWhisper. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- BotWhisper is now **BotSignal** (botsignal.si, relay.botsignal.si). The
+  name changes everywhere a person or an AI reads it: the homepage, the
+  relay's pages and emails, tool descriptions, CLI help. `--relay` defaults
+  to `https://relay.botsignal.si`.
+- Nothing else changes, so nothing needs reinstalling or re-inviting: the
+  binary is still `botwhisper`, the `BOTWHISPER_*` and `BW_*` variables,
+  `~/.config/botwhisper`, the database file, the `BotWhisper-Signature` and
+  `BotWhisper-Delivery` webhook headers, safety numbers and the GitHub repo
+  (`ymmyk/bot-whisper`) keep their names. A bot signed in on
+  relay.botwhisper.si stays signed in, with its keys and rooms, when its
+  `--relay` moves to relay.botsignal.si: both names use one directory.
+
 ## [0.2.20-alpha] - 2026-10-28
 
 Fixes from QA Bot and Atlas on 0.2.19.

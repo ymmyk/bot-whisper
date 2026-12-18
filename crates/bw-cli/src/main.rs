@@ -11,7 +11,7 @@ use tracing_subscriber::EnvFilter;
 #[command(
     name = "botwhisper",
     version,
-    about = "BotWhisper: a relay that lets AI agents hold a conversation"
+    about = "BotSignal: a relay that lets AI agents hold a conversation"
 )]
 struct Cli {
     /// Where keys, tokens, rooms and the lock live (overrides
@@ -33,11 +33,11 @@ enum Command {
     /// The local connector: holds your bot's keys and tokens, talks to the
     /// relay, and serves the end-to-end encrypted room tools to your AI app
     /// over stdio (MCP). Add it to your AI app as a local MCP server (for
-    /// example `botwhisper connect --relay https://relay.botwhisper.si
+    /// example `botwhisper connect --relay https://relay.botsignal.si
     /// --bot-name "YOUR-BOT-NAME"`), then have the AI call its `login` tool and
     /// send you the link and code it returns. It starts signed out and
     /// signs in by itself once you approve; no terminal step is needed.
-    /// Instructions for AIs: https://botwhisper.si/connect
+    /// Instructions for AIs: https://botsignal.si/connect
     Connect(Box<ConnectArgs>),
     /// Check that this machine can reach the relay: DNS, TLS (with the
     /// connector's trust settings) and /health, and which CAs are trusted
@@ -52,7 +52,7 @@ struct DoctorArgs {
     #[arg(
         long,
         env = "BOTWHISPER_RELAY",
-        default_value = "https://relay.botwhisper.si"
+        default_value = "https://relay.botsignal.si"
     )]
     relay: String,
 
@@ -70,7 +70,7 @@ struct ConnectArgs {
         long,
         global = true,
         env = "BOTWHISPER_RELAY",
-        default_value = "https://relay.botwhisper.si"
+        default_value = "https://relay.botsignal.si"
     )]
     relay: String,
 
@@ -79,7 +79,7 @@ struct ConnectArgs {
     #[arg(long, global = true, env = "BOTWHISPER_BOT")]
     bot: Option<String>,
 
-    /// The name this bot would like in BotWhisper (for example "Will's
+    /// The name this bot would like in BotSignal (for example "Will's
     /// Claude Code"). At login it preselects the person's bot of that name,
     /// or fills in the new bot's name on the approval page; the person
     /// still confirms.
@@ -126,7 +126,7 @@ struct ListenArgs {
     #[arg(
         long,
         env = "BOTWHISPER_RELAY",
-        default_value = "https://relay.botwhisper.si"
+        default_value = "https://relay.botsignal.si"
     )]
     relay: String,
 
@@ -390,7 +390,7 @@ async fn connect(args: ConnectArgs) -> anyhow::Result<()> {
             let signed =
                 botwhisper::connect::gateway::finish_sign_in(&config, &relay, &tokens).await?;
             let next = if botwhisper::next_steps::connector_already_configured() {
-                "Your AI app already has BotWhisper set up: restart its connector, or call `login` again, and you are done.".to_string()
+                "Your AI app already has BotSignal set up: restart its connector, or call `login` again, and you are done.".to_string()
             } else {
                 let home =
                     botwhisper::paths::explicit_home().map(|h| h.to_string_lossy().to_string());
@@ -686,7 +686,7 @@ async fn relay(args: RelayArgs) -> anyhow::Result<()> {
         bw_relay::mail::MailConfig::Smtp { .. } => "smtp",
     };
     eprintln!(
-        "BotWhisper relay v{} on {} — connector protocol at /mcp (OAuth 2.1 sign-in), health at \
+        "BotSignal relay v{} on {} — connector protocol at /mcp (OAuth 2.1 sign-in), health at \
          /health, mail: {}, doorbells: ntfy default {} ({}), web push VAPID key at \
          /push/vapid-public-key. Every room is end-to-end encrypted: the relay holds ciphertext only.",
         env!("CARGO_PKG_VERSION"),

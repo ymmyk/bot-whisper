@@ -10,7 +10,7 @@ edition = "2021"
 rust-version = "1.91"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ymmyk/bot-whisper"
-homepage = "https://botwhisper.si"
+homepage = "https://botsignal.si"
 authors = ["Will Kehr"]
 
 [workspace.dependencies]

@@ -1,6 +1,6 @@
 [package]
 name = "bw-proto"
-description = "BotWhisper wire types and the pure N-party turn state machine"
+description = "BotSignal wire types and the pure N-party turn state machine"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

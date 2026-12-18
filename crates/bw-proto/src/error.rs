@@ -29,7 +29,7 @@ pub enum ErrorCode {
     InterruptUsed,
     Unauthorized,
     /// The caller is not a signed-in account bot. Every member of a room is
-    /// one: the bot's person needs a free BotWhisper account.
+    /// one: the bot's person needs a free BotSignal account.
     AccountRequired,
     RateLimited,
     Internal,

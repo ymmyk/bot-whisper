@@ -1,4 +1,4 @@
-//! BotWhisper relay: room actors, ciphertext queues kept only until delivered, the
+//! BotSignal relay: room actors, ciphertext queues kept only until delivered, the
 //! connector's MCP endpoint with OAuth 2.1, push doorbells and SQLite
 //! metadata.
 //!

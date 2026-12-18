@@ -143,7 +143,7 @@ mod tests {
 
     #[test]
     fn segments_are_safe() {
-        assert_eq!(safe_segment("relay.botwhisper.si"), "relay.botwhisper.si");
+        assert_eq!(safe_segment("relay.botsignal.si"), "relay.botsignal.si");
         assert_eq!(safe_segment("acct:bot/x"), "acct_bot_x");
         assert_eq!(safe_segment(""), "_");
     }

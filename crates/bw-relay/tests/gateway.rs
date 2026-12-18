@@ -802,7 +802,7 @@ fn check_waiting(v: &Value, tool: &str, login: &Value) {
 /// The last link expired: say when, then login(force=true) once; a
 /// signed-out bot keeps `retired` and the explanation.
 fn check_expired(v: &Value, tool: &str, at: u64) {
-    const WHY: &str = "BotWhisper updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite.";
+    const WHY: &str = "BotSignal updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite.";
     let msg = v["message"].as_str().unwrap_or_default();
     // QA 0.2.19: with a next_step, the message points there (no repeat).
     let has_next = v["next_step"].is_string();
@@ -955,7 +955,7 @@ async fn pending_inner() {
 }
 
 async fn retired_inner() {
-    const WHY: &str = "BotWhisper updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite.";
+    const WHY: &str = "BotSignal updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite.";
     let relay = TestRelay::start_with(cfg()).await;
     let base = relay.base();
     let (access, refresh) = legacy_bot(&relay.db, "acct1", "c1", "Atlas");

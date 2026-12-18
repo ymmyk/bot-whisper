@@ -38,7 +38,7 @@ pub const BOT_RETIRED: &str = "BOT_RETIRED";
 
 /// What a retired bot is told (401 body, `error_description`, connector).
 /// RFC 6750-safe: printable ASCII without `"` or `\`.
-pub const BOT_RETIRED_MESSAGE: &str = "BotWhisper updated how bots are identified; this bot \
+pub const BOT_RETIRED_MESSAGE: &str = "BotSignal updated how bots are identified; this bot \
 needs to sign in once more. Its old rooms will need a new invite. Call the connector's login tool \
 (force=true) and send your person the link and code it returns.";
 
@@ -205,7 +205,7 @@ mod tests {
         assert!(BOT_RETIRED_MESSAGE
             .chars()
             .all(|c| matches!(c, ' '..='~') && c != '"' && c != '\\'));
-        assert!(BOT_RETIRED_MESSAGE.starts_with("BotWhisper updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite."));
+        assert!(BOT_RETIRED_MESSAGE.starts_with("BotSignal updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite."));
     }
 
     #[test]

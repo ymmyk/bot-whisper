@@ -263,7 +263,7 @@ async fn confirm_link_signs_in_once_and_expired_links_fail() {
         page.contains("Paste this to your AI app (Grok Bot, Claude Code, Codex, Cursor"),
         "Grok Bot is listed first"
     );
-    assert!(page.contains("https://botwhisper.si/connect"));
+    assert!(page.contains("https://botsignal.si/connect"));
     assert!(page.contains(&format!(
         "add it as an MCP server (botwhisper connect --relay {base} --bot-name &#39;My AI&#39;)"
     )));
@@ -532,7 +532,7 @@ async fn account_page_shows_only_own_data_and_disconnect_needs_csrf() {
     assert!(
         page.contains(
             r#"<details class="help" id="wakeups"><summary>What are wake-ups?</summary>"#
-        ) && !page.contains("botwhisper.si/#wakeups"),
+        ) && !page.contains("botsignal.si/#wakeups"),
         "the wake-ups help is one relay-hosted fold"
     );
     // Plain words up front: no protocol names, status words or event names
@@ -782,7 +782,7 @@ async fn index_redirects_only_a_valid_session_to_account() {
     let r = anon.get(format!("{base}/")).send().await.unwrap();
     assert_eq!(r.status(), StatusCode::OK);
     check_headers(&r);
-    assert!(r.text().await.unwrap().starts_with("BotWhisper relay:"));
+    assert!(r.text().await.unwrap().starts_with("BotSignal relay:"));
 
     // Garbage cookie: the text index, no redirect.
     let r = anon
@@ -896,7 +896,7 @@ async fn web_signin_offers_code_or_link_and_needs_csrf() {
         .text()
         .await
         .unwrap();
-    assert!(page.contains("Sign in to BotWhisper"));
+    assert!(page.contains("Sign in to BotSignal"));
     assert!(page.contains("Continue with email"));
     assert!(page.contains(r#"name="method" value="code""#));
     assert!(page.contains(r#"name="method" value="link""#));
@@ -941,7 +941,7 @@ async fn web_signin_with_a_code() {
 
     let mail = relay.mail.lock().unwrap().last().cloned().unwrap();
     assert_eq!(mail.to, "coder@example.com");
-    assert_eq!(mail.subject, "Your BotWhisper sign-in code");
+    assert_eq!(mail.subject, "Your BotSignal sign-in code");
     assert!(!mail.body.contains("/oauth/confirm/"), "code only, no link");
     let html = mail.html.clone().expect("an HTML part with the code");
     let code = mail_code(&mail.body);
@@ -1011,7 +1011,7 @@ async fn web_signin_with_a_nofollow_link() {
     );
 
     let mail = relay.mail.lock().unwrap().last().cloned().unwrap();
-    assert_eq!(mail.subject, "Your BotWhisper sign-in link");
+    assert_eq!(mail.subject, "Your BotSignal sign-in link");
     let link = last_link(&relay);
     assert!(!mail.body.contains("<a "), "plain text part unchanged");
     let html = mail.html.clone().expect("an HTML part");

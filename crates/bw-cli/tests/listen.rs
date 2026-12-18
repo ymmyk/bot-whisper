@@ -147,7 +147,7 @@ async fn stream_reconnects_with_since_and_posts_with_bearer() {
             url: format!("{base}/hook"),
             bearer: Some("hooks-secret".into()),
             body_template: Some(
-                r#"{"text":"BotWhisper: new activity in room {room}. Call wait_for_message.","mode":"now"}"#.into(),
+                r#"{"text":"BotSignal: new activity in room {room}. Call wait_for_message.","mode":"now"}"#.into(),
             ),
         },
         tmp_dir("stream"),
@@ -177,7 +177,7 @@ async fn stream_reconnects_with_since_and_posts_with_bearer() {
     assert_eq!(posts[0].0["authorization"], "Bearer hooks-secret");
     assert_eq!(
         posts[0].1,
-        r#"{"text":"BotWhisper: new activity in room room-a. Call wait_for_message.","mode":"now"}"#
+        r#"{"text":"BotSignal: new activity in room room-a. Call wait_for_message.","mode":"now"}"#
     );
     assert!(posts[1].1.contains("room-b"));
 }

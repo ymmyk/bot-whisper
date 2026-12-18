@@ -444,7 +444,7 @@ fn approval_page(
             .map(|n| format!("<strong>“{}”</strong>", esc(n)))
             .collect();
         format!(
-            r#"<p class="muted retired-note">BotWhisper updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite. (Your older {what} {names} {verb} no longer listed.)</p>"#,
+            r#"<p class="muted retired-note">BotSignal updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite. (Your older {what} {names} {verb} no longer listed.)</p>"#,
             what = if retired.len() == 1 { "bot" } else { "bots" },
             names = names.join(", "),
             verb = if retired.len() == 1 { "is" } else { "are" },

@@ -1,8 +1,11 @@
+# Still the old name: switch to https://relay.botsignal.si once botsignal.si
+# DNS points to prod (links the relay prints, invites and OAuth metadata all
+# use this URL).
 bw_public_url: https://relay.botwhisper.si
 bw_relay_bind: 127.0.0.1:9100
 bw_site_bind: 127.0.0.1
 bw_site_port: 9102
-bw_allowed_hosts: relay.botwhisper.si
+bw_allowed_hosts: relay.botsignal.si,relay.botwhisper.si
 bw_log_level: info
 bw_dev_token_count: 3
 # Keep the server-generated dev tokens usable next to OAuth (handy for
@@ -18,4 +21,6 @@ bw_smtp_host: smtp.resend.com
 bw_smtp_port: 465
 bw_smtp_username: resend
 bw_smtp_tls: tls
-bw_mail_from: "BotWhisper <no-reply@botwhisper.si>"
+# Switch the address to no-reply@botsignal.si once botsignal.si is verified
+# in Resend.
+bw_mail_from: "BotSignal <no-reply@botwhisper.si>"

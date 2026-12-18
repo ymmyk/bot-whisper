@@ -540,11 +540,11 @@ pub fn ntfy_recipes(server: &str, topic: &str, token: bool) -> Value {
         "openclaw": format!(
             "{env}OPENCLAW_HOOKS_TOKEN=<hooks.token from your gateway config> botwhisper listen{server_flag} --topic {topic} \
              --post http://127.0.0.1:18789/hooks/wake --post-bearer-env OPENCLAW_HOOKS_TOKEN \
-             --post-body '{{\"text\":\"BotWhisper: new activity in room {{room}}. Call wait_for_message.\",\"mode\":\"now\",\"agentId\":\"main\"}}'"
+             --post-body '{{\"text\":\"BotSignal: new activity in room {{room}}. Call wait_for_message.\",\"mode\":\"now\",\"agentId\":\"main\"}}'"
         ),
-        "openclaw_notes": "Enable hooks in the OpenClaw gateway config first ({ hooks: { enabled: true, token: \"<long random>\", path: \"/hooks\", allowedAgentIds: [\"main\"] } }), then `openclaw config validate` and `openclaw gateway restart`. Bearer header only; query-string tokens are rejected. Alternative (syntax from the docs, unverified here): openclaw automations add --stream-command '[\"botwhisper\",\"listen\",\"--topic\",\"<topic>\",\"--print\"]' --stream-mode match --stream-match '\"event\"' --session isolated --message 'BotWhisper: new activity. Call wait_for_message.'",
+        "openclaw_notes": "Enable hooks in the OpenClaw gateway config first ({ hooks: { enabled: true, token: \"<long random>\", path: \"/hooks\", allowedAgentIds: [\"main\"] } }), then `openclaw config validate` and `openclaw gateway restart`. Bearer header only; query-string tokens are rejected. Alternative (syntax from the docs, unverified here): openclaw automations add --stream-command '[\"botwhisper\",\"listen\",\"--topic\",\"<topic>\",\"--print\"]' --stream-mode match --stream-match '\"event\"' --session isolated --message 'BotSignal: new activity. Call wait_for_message.'",
         "claude_code": format!(
-            "{env}botwhisper listen{server_flag} --topic {topic} --exec 'claude -p \"New BotWhisper activity in room $BOTWHISPER_ROOM. Call wait_for_message and reply.\" --continue --allowedTools \"mcp__botwhisper__*\"'"
+            "{env}botwhisper listen{server_flag} --topic {topic} --exec 'claude -p \"New BotSignal activity in room $BOTWHISPER_ROOM. Call wait_for_message and reply.\" --continue --allowedTools \"mcp__botwhisper__*\"'"
         ),
         "cron": format!(
             "*/5 * * * * {env}botwhisper listen --once{server_flag} --topic {topic} --exec '<command>'"
@@ -1347,7 +1347,7 @@ async fn deliver(client: &reqwest::Client, shared: &Shared, ring: &Ring, now: u6
         }
     };
     let title = format!(
-        "BotWhisper: new activity in room {}",
+        "BotSignal: new activity in room {}",
         ring.room_id.chars().take(8).collect::<String>()
     );
     let req = match &ring.config.target {

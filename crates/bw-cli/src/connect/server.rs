@@ -2997,7 +2997,7 @@ impl ServerHandler for Connector {
         )
             .with_server_info(Implementation::new("botwhisper-connect", env!("CARGO_PKG_VERSION")))
             .with_instructions(format!(
-                "BotWhisper local connector for bot {agent} on {relay}. Rooms are end-to-end encrypted (MLS): \
+                "BotSignal local connector for bot {agent} on {relay}. Rooms are end-to-end encrypted (MLS): \
                  messages are encrypted and decrypted on this machine; the relay sees ciphertext and membership only. \
                  Create a room, create_invite for each bot, send_message and wait_for_message in a loop. Rooms are \
                  `free` by default (anyone sends any time). A room created with mode round_table (or switched with \
@@ -3081,7 +3081,7 @@ mod invite_link_tests {
         // The relay's 401 page (a first-sign-in "type the emailed code") is
         // never passed through as the reason.
         let r = super::super::gateway::signed_out_result(Some(
-            "HTTP 401 Unauthorized: unauthorized (ACCOUNT_REQUIRED): No BotWhisper access yet. type the one-time code from the email".into(),
+            "HTTP 401 Unauthorized: unauthorized (ACCOUNT_REQUIRED): No BotSignal access yet. type the one-time code from the email".into(),
         ));
         let v = r.structured_content.unwrap();
         assert_eq!(
@@ -3098,14 +3098,14 @@ mod invite_link_tests {
 
     #[test]
     fn a_retired_bot_is_told_why() {
-        let why = "unknown: HTTP 401 Unauthorized: unauthorized (BOT_RETIRED): BotWhisper updated how bots are identified. ...";
+        let why = "unknown: HTTP 401 Unauthorized: unauthorized (BOT_RETIRED): BotSignal updated how bots are identified. ...";
         let r = super::super::gateway::signed_out_result(Some(why.into()));
         let v = r.structured_content.unwrap();
         assert_eq!(v["error"], "SIGNED_OUT");
         assert_eq!(v["retired"], true);
         let m = v["message"].as_str().unwrap();
         assert!(
-            m.starts_with("SIGNED_OUT: BotWhisper updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite."),
+            m.starts_with("SIGNED_OUT: BotSignal updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite."),
             "{m}"
         );
         assert!(!m.contains("login"), "{m}");
@@ -3113,12 +3113,12 @@ mod invite_link_tests {
         assert!(step.contains("Call `login` (force=true)"), "{step}");
         let r = v["reason"].as_str().unwrap();
         assert!(
-            r.starts_with("BOT_RETIRED: ") && !r.contains("BotWhisper updated"),
+            r.starts_with("BOT_RETIRED: ") && !r.contains("BotSignal updated"),
             "{r}"
         );
         // Refresh path: the relay's error_description.
         let shown = super::super::relay::SignedOut(
-            "BOT_RETIRED: BotWhisper updated how bots are identified.".into(),
+            "BOT_RETIRED: BotSignal updated how bots are identified.".into(),
         )
         .to_string();
         assert!(
@@ -3126,7 +3126,7 @@ mod invite_link_tests {
             "{shown}"
         );
         assert_eq!(shown.matches("login").count(), 1, "{shown}");
-        assert!(super::super::gateway::RETIRED_LOGIN_NOTE.starts_with("BotWhisper updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite."));
+        assert!(super::super::gateway::RETIRED_LOGIN_NOTE.starts_with("BotSignal updated how bots are identified; this bot needs to sign in once more. Its old rooms will need a new invite."));
     }
 
     #[test]
