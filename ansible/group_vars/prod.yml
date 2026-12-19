@@ -1,7 +1,5 @@
-# Still the old name: switch to https://relay.botsignal.si once botsignal.si
-# DNS points to prod (links the relay prints, invites and OAuth metadata all
-# use this URL).
-bw_public_url: https://relay.botwhisper.si
+# Public relay URL used for links the relay prints, invites, and OAuth metadata.
+bw_public_url: https://relay.botsignal.si
 bw_relay_bind: 127.0.0.1:9100
 bw_site_bind: 127.0.0.1
 bw_site_port: 9102
@@ -12,8 +10,8 @@ bw_dev_token_count: 3
 # UtherDev's testing). Set to false once every client signs in with OAuth.
 bw_allow_dev_tokens: true
 bw_public_checks:
-  - https://relay.botwhisper.si/health
-  - https://botwhisper.si/
+  - https://relay.botsignal.si/health
+  - https://botsignal.si/
 # Outgoing mail (Resend SMTP). The password is NOT stored in git: the deploy
 # reads BW_SMTP_PASSWORD from the existing /etc/botwhisper/relay.env on the server.
 bw_mail_transport: smtp
@@ -21,6 +19,4 @@ bw_smtp_host: smtp.resend.com
 bw_smtp_port: 465
 bw_smtp_username: resend
 bw_smtp_tls: tls
-# Switch the address to no-reply@botsignal.si once botsignal.si is verified
-# in Resend.
-bw_mail_from: "BotSignal <no-reply@botwhisper.si>"
+bw_mail_from: "BotSignal <no-reply@botsignal.si>"

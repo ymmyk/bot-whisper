@@ -3,20 +3,13 @@
 # shared Caddy (import /etc/caddy/conf.d/*.caddy).
 # Push + reload with `just caddy-push` (uses `just caddy-reload` in ~/arbiter).
 # Records are Cloudflare-proxied; certs come from Caddy's normal ACME (HTTP-01
-# passes through the proxy). Cloudflare SSL/TLS mode should be Full (strict).
+# passes through the proxy). Cloudflare SSL/TLS mode is Full (strict).
 #
-# Both names are served: botsignal.si is the product's name, botwhisper.si is
-# the old one and keeps serving normally because botsignal.si DNS is still
-# pending in Cloudflare. Until that DNS points here, Caddy cannot get
-# certificates for the botsignal.si blocks; it keeps retrying in the
-# background and the botwhisper.si blocks are not affected.
-#
-# Once botsignal.si DNS is live and serving, flip the old site to redirect:
-# replace the bodies of the `botwhisper.si` and `www.botwhisper.si` blocks with
-#     redir https://botsignal.si{uri} permanent
-# Leave `relay.botwhisper.si` proxying (do NOT redirect it): installed
-# connectors and old invite links still use that host, and an MCP/OAuth
-# client cannot be counted on to follow a redirect to another host.
+# Primary sites: botsignal.si and relay.botsignal.si.
+# Legacy redirects: botwhisper.si and www.botwhisper.si redirect permanently to
+# botsignal.si. Leave `relay.botwhisper.si` proxying (do NOT redirect it):
+# installed connectors and old invite links still use that host, and an
+# MCP/OAuth client cannot be counted on to follow a redirect to another host.
 
 (botwhisper_cf_proxies) {
 	trusted_proxies 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
@@ -50,7 +43,7 @@ www.botsignal.si {
 	redir https://botsignal.si{uri} permanent
 }
 
-# The old names. Serving normally for now (see the note at the top).
+# Legacy botwhisper.si hosts.
 
 relay.botwhisper.si {
 	# Same relay as relay.botsignal.si.
@@ -65,14 +58,9 @@ relay.botwhisper.si {
 }
 
 botwhisper.si {
-	encode zstd gzip
-	@connect path /connect /connect/
-	rewrite @connect /connect.txt
-	reverse_proxy 127.0.0.1:9102 {
-		import botwhisper_cf_proxies
-	}
+	redir https://botsignal.si{uri} permanent
 }
 
 www.botwhisper.si {
-	redir https://botwhisper.si{uri} permanent
+	redir https://botsignal.si{uri} permanent
 }
